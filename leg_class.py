@@ -62,6 +62,11 @@ class Leg:
             servo.set_rolling_default()
         self.update_internal_angles()
 
+    def home(self):
+        for servo in self.servos:
+            servo.set_home_default()
+        self.update_internal_angles()
+
     def run_forward_kinematics(self, target_theta1, target_theta2, target_theta3, duration, step_time=0.02):
         """ Returns True while running, False when completed"""
 

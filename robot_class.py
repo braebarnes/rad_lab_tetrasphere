@@ -6,6 +6,7 @@ from leg_class import Leg
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D    # needed for 3D plotting
 
+
 class Robot:
     def __init__(self, legs: List[Leg], motor=None, leg_width = 6.86362, leg_height = 5.01285, shell_height = 6.0301):
         self.legs = legs
@@ -15,7 +16,7 @@ class Robot:
         self.shell_height = shell_height
 
         self.transition_time = 0.5          # seconds
-        self.plotting = True
+        self.plotting = False
 
         self.walking = False
         self.gait_cycle_leg = 0
@@ -31,6 +32,10 @@ class Robot:
     def set_legs_roll(self):
         for leg in self.legs:
             leg.roll()
+
+    def set_legs_home(self):
+        for leg in self.legs:
+            leg.home()
 
     def leg_led_on(self):
         for leg in self.legs:
