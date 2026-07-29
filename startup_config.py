@@ -1,5 +1,5 @@
 
-led_pins = [13,14,15,16]
+led_pins = [13,14,17,16]
 
 base_width = 6.86362
 base_height = 5.01285

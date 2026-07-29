@@ -94,6 +94,51 @@ class Robot:
             continue
         return False
 
+    def circle(self, radius, duration, steps=100):
+    
+        base_positions = [
+            self.legs[0].get_rel_xyz(),
+            self.legs[1].get_rel_xyz(),
+            self.legs[2].get_rel_xyz(),
+            self.legs[3].get_rel_xyz()
+        ]
+
+        self.move_all_legs(radius, 0, 0, duration / 4)
+
+        dt = duration / steps
+
+        for i in range(steps):
+            theta = 2 * np.pi * i / steps
+
+            x = radius * np.cos(theta)
+            y = radius * np.sin(theta)
+
+            # Copy the original positions
+            legs_list = [pos.copy() for pos in base_positions]
+
+            # Right legs move opposite in X
+            for leg in [legs_list[1], legs_list[2]]:
+                leg[0] += x
+                leg[1] += y
+
+            # Left legs
+            for leg in [legs_list[0], legs_list[3]]:
+                leg[0] -= x
+                leg[1] += y
+
+            # Run this waypoint until every leg reaches it
+            while self.robot_inverse_kinematics(
+                legs_list[0],
+                legs_list[1],
+                legs_list[2],
+                legs_list[3],
+                dt,
+            ):
+                if self.plotting:
+                    self.plot_window_update()
+
+        self.move_all_legs(-radius, 0, 0, duration / 4)
+
     def initialize_gait_cycle(self):
         self.set_legs_stand
         self.move_all_legs(0,0,-1, 1)
