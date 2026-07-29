@@ -5,17 +5,20 @@ from leg_class import Leg
 from led_class import LED
 from robot_class import Robot
 import numpy as np
-from adafruit_servokit import ServoKit
 
-kit = ServoKit(channels=16)
-# kit.servo[15].actuation_range = 270
-# kit.servo[15].set_pulse_width_range(500, 2500)
-# kit.servo[14].actuation_range = 270
-# kit.servo[14].set_pulse_width_range(500, 2500)
+robot_attached = False
+plotting = not robot_attached
 
-for i in range(16):
-    kit.servo[i].actuation_range = 270
-    kit.servo[i].set_pulse_width_range(500, 2500)
+if (robot_attached):
+    from adafruit_servokit import ServoKit
+
+    servo_controller = ServoKit(channels=16)
+
+    for i in range(16):
+        servo_controller.servo[i].actuation_range = 270
+        servo_controller.servo[i].set_pulse_width_range(500, 2500)
+else:
+    servo_controller = None
 
 servo_pins = startup_config.servo_pins
 servo_home_offsets = startup_config.servo_pins
@@ -27,141 +30,58 @@ servos = []
 
 for i in range(num_servos):
     servos.append(Servo(
-        kit,
+        servo_controller,
+        robot_attached,
         startup_config.servo_pins[i], 
         startup_config.servo_directions[i], 
         startup_config.servo_home_offsets[i], 
         startup_config.servo_standing_defaults[i], 
         startup_config.servo_sitting_defaults[i], 
-        startup_config.servo_rolling_defaults[i]
+        startup_config.servo_rolling_defaults[i],
         )
     )
 
 legs = []
-legs.append(Leg("front right", startup_config.base_width / 2, startup_config.base_height / 2, servos[0], servos[1], servos[2], LED(led_pins[0])))
-legs.append(Leg("front left", -startup_config.base_width / 2, startup_config.base_height / 2, servos[3], servos[4], servos[5], LED(led_pins[1])))
-legs.append(Leg("back right", startup_config.base_width / 2, -startup_config.base_height / 2, servos[6], servos[7], servos[8], LED(led_pins[2])))
-legs.append(Leg("back left", -startup_config.base_width / 2, -startup_config.base_height / 2, servos[9], servos[10], servos[11], LED(led_pins[3])))
+legs.append(Leg("front right", startup_config.base_width / 2, startup_config.base_height / 2, servos[0], servos[1], servos[2], LED(led_pins[0], robot_attached)))
+legs.append(Leg("front left", -startup_config.base_width / 2, startup_config.base_height / 2, servos[3], servos[4], servos[5], LED(led_pins[1], robot_attached)))
+legs.append(Leg("back right", startup_config.base_width / 2, -startup_config.base_height / 2, servos[6], servos[7], servos[8], LED(led_pins[2], robot_attached)))
+legs.append(Leg("back left", -startup_config.base_width / 2, -startup_config.base_height / 2, servos[9], servos[10], servos[11], LED(led_pins[3], robot_attached)))
 
-robot = Robot(legs) # TODO add motor
+robot = Robot(legs, plotting = plotting, robot_attached = robot_attached) # TODO add motor
 
-# robot.set_legs_home()
-
-# # servos[10].abs_angle = 135
-# # servos[10].update()
-# # servos[11].abs_angle = 135
-# # servos[11].update()
-# time.sleep(111)
-#     servo.update()
-
-#robot.run_set_points_test()
-# robot.open_plot_window()
-
-# servos[11].set_angle(0)
-# time.sleep(1)
-# servos[11].set_angle(-100)
-# time.sleep(1)
-# servos[11].set_angle(100)
-# time.sleep(1)
-# servos[11].set_angle(0)
-# time.sleep(1)
-# servos[9].set_home_default()
-# servos[10].set_home_default()
-# # servos[11].set_home_default()
-
-# for servo in servos:
-#     servo.abs_angle = 90
-#     servo.update()
-#     time.sleep(0.5)
-# time.sleep(10000)
-
-# for servo in servos:
-#     servo.set_angle(-10)
-#     time.sleep(0.25)
-#     servo.set_angle(0)
-#     time.sleep(0.25)
-#     servo.set_angle(10)
-#     time.sleep(0.25)
-#     servo.set_angle(0)
-#     time.sleep(0.25)
-
-# for servo in servos:
-#     servo.move_servo(servo.standing_default, 1)
-#     time.sleep(0.25)
-
-
-l1_xyz = list(robot.legs[0].get_rel_xyz())
-l2_xyz = list(robot.legs[1].get_rel_xyz())
-l3_xyz = list(robot.legs[2].get_rel_xyz())
-l4_xyz = list(robot.legs[3].get_rel_xyz())
-
-legs_list = [l1_xyz, l2_xyz, l3_xyz, l4_xyz]
-
+if plotting: robot.open_plot_window()
 
 duration = 0.35  # seconds for each move
 
 robot.legs[2].set_light(255)
 
-# robot.set_legs_home()
-# time.sleep(5)
 robot.set_legs_stand()
 time.sleep(1)
-# start = servos[2].angle
-# servos[2].set_angle(start+45)
-# time.sleep(1)
-# servos[2].set_angle(start)
-# time.sleep(1)
-# servos[2].set_angle(start-45)
-# time.sleep(1)
-# servos[2].set_angle(start)
-# time.sleep(1)
-# time.sleep(30)
-#robot.plot_window_update()
 
 while (True):
-    # while(robot.legs[1].run_inverse_kinematics(l2_xyz[0], l2_xyz[1], l2_xyz[2],duration)):
-    #     robot.plot_window_update()
 
-    # while(robot.move_all_legs(0,0,1,duration)):
-    #      robot.plot_window_update()
-
-    # while(robot.move_all_legs(0,0,2,duration)):
-    #          robot.plot_window_update()
-    robot.move_all_legs(0,0,1.5,duration)
-    robot.legs[2].set_light(0)
-    robot.move_all_legs(0,0,-2,duration)
-    robot.legs[2].set_light(255)
-    robot.move_all_legs(0,0,3,duration)
-    robot.legs[2].set_light(0)
-    robot.move_all_legs(0,-3,0,duration)
-    robot.move_all_legs(0,6,0,duration*2)
-    robot.move_all_legs(0,-3,0,duration)
-    robot.move_all_legs(0,0,-1,duration)
-    robot.move_all_legs(-3,0,0,duration)
-    robot.move_all_legs(6,0,0,duration*2)
-    robot.move_all_legs(-3,0,0,duration)
-    robot.circle(2.5,duration*3)
+    # robot.move_all_legs(0,0,1.5,duration)
+    # robot.legs[2].set_light(0)
+    # robot.move_all_legs(0,0,-2,duration)
+    # robot.legs[2].set_light(255)
+    # robot.move_all_legs(0,0,3,duration)
+    # robot.legs[2].set_light(0)
+    # robot.move_all_legs(0,-3,0,duration)
+    # robot.move_all_legs(0,6,0,duration*2)
+    # robot.move_all_legs(0,-3,0,duration)
+    # robot.move_all_legs(0,0,-1,duration)
+    # robot.move_all_legs(-3,0,0,duration)
+    # robot.move_all_legs(6,0,0,duration*2)
+    # robot.move_all_legs(-3,0,0,duration)
+    # robot.move_legs_circle(2.5,duration*3)
+    #break
     
-    
+    gait_speed = 1
+    robot.initialize_gait_cycle()
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
     break
-    # for leg in legs_list:
-    #     leg[0] = leg[0]
-    #     leg[1] = leg[1]
-    #     leg[2] = leg[2] + 2
-
-    # while(robot.robot_inverse_kinematics(l1_xyz, l2_xyz, l3_xyz, l4_xyz, duration)):
-    #     continue
-    #     #robot.plot_window_update()
-
-    # print("done")
-
-    # for leg in legs_list:
-    #     leg[0] = leg[0] - 2
-    #     leg[1] = leg[1] - 2
-    #     leg[2] = leg[2] - 6
-
-        
-    # while(robot.robot_inverse_kinematics(l1_xyz, l2_xyz, l3_xyz, l4_xyz, duration)):
-    #     robot.plot_window_update()
 
     

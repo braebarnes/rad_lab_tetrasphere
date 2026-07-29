@@ -8,7 +8,7 @@ from mpl_toolkits.mplot3d import Axes3D    # needed for 3D plotting
 
 
 class Robot:
-    def __init__(self, legs: List[Leg], motor=None, leg_width = 6.86362, leg_height = 5.01285, shell_height = 6.0301):
+    def __init__(self, legs: List[Leg], motor=None, plotting = False, robot_attached = True, leg_width = 6.86362, leg_height = 5.01285, shell_height = 6.0301):
         self.legs = legs
         self.state = "walking"
         self.leg_width = leg_width
@@ -16,10 +16,12 @@ class Robot:
         self.shell_height = shell_height
 
         self.transition_time = 0.5          # seconds
-        self.plotting = False
+        self.plotting = plotting
 
         self.walking = False
         self.gait_cycle_leg = 0
+
+        self.robot_attached = robot_attached
 
     def set_legs_stand(self):
         for leg in self.legs:
@@ -74,27 +76,46 @@ class Robot:
             return False
         return True
 
+    def get_leg_deltas(self, leg_number, x, y, z):
+        if (self.robot_attached == False):
+            return [x,y,z]
+        if (leg_number == 1 or leg_number == 2):
+            return [x,y,z]
+        elif (leg_number == 0 or leg_number == 3):
+            return [x,y,z]
+
     def move_all_legs(self, x, y, z, duration):
 
-        legs_list = [self.legs[0].get_rel_xyz(), self.legs[1].get_rel_xyz(), self.legs[2].get_rel_xyz(), self.legs[3].get_rel_xyz()]
+        legs_target_positions = [self.legs[0].get_rel_xyz(), self.legs[1].get_rel_xyz(), self.legs[2].get_rel_xyz(), self.legs[3].get_rel_xyz()]
 
-        for leg in [legs_list[1], legs_list[2]]:
-            leg[0] = leg[0] + x
-            leg[1] = leg[1] + y
-            leg[2] = leg[2] + z
+        for i in range(4):
+            deltas = self.get_leg_deltas(i, x, y, z)
+            legs_target_positions[i][0] += deltas[0]
+            legs_target_positions[i][1] += deltas[1]
+            legs_target_positions[i][2] += deltas[2]
 
-        for leg in [legs_list[0], legs_list[3]]:
-            leg[0] = leg[0] - x
-            leg[1] = leg[1] + y
-            leg[2] = leg[2] + z
-
-        while (self.robot_inverse_kinematics(legs_list[0], legs_list[1], legs_list[2], legs_list[3], duration)):
+        while (self.robot_inverse_kinematics(legs_target_positions[0], legs_target_positions[1], legs_target_positions[2], legs_target_positions[3], duration)):
             if (self.plotting):
                 self.plot_window_update()
             continue
         return False
 
-    def circle(self, radius, duration, steps=100):
+    def move_leg(self, leg_num, x, y, z, duration):
+    
+        legs_target_positions = [self.legs[0].get_rel_xyz(), self.legs[1].get_rel_xyz(), self.legs[2].get_rel_xyz(), self.legs[3].get_rel_xyz()]
+
+        deltas = self.get_leg_deltas(leg_num, x, y, z)
+        legs_target_positions[leg_num][0] += deltas[0]
+        legs_target_positions[leg_num][1] += deltas[1]
+        legs_target_positions[leg_num][2] += deltas[2]
+
+        while (self.robot_inverse_kinematics(legs_target_positions[0], legs_target_positions[1], legs_target_positions[2], legs_target_positions[3], duration)):
+            if (self.plotting):
+                self.plot_window_update()
+            continue
+        return False
+
+    def move_legs_circle(self, radius, duration, steps=100):
     
         base_positions = [
             self.legs[0].get_rel_xyz(),
@@ -113,25 +134,21 @@ class Robot:
             x = radius * np.cos(theta)
             y = radius * np.sin(theta)
 
-            # Copy the original positions
-            legs_list = [pos.copy() for pos in base_positions]
+            legs_target_positions = [base_positions[j].copy() for j in range(4)]
 
-            # Right legs move opposite in X
-            for leg in [legs_list[1], legs_list[2]]:
-                leg[0] += x
-                leg[1] += y
+            for i in range(4):
+                deltas = self.get_leg_deltas(i, x, y, 0)
+                legs_target_positions[i][0] += deltas[0]
+                legs_target_positions[i][1] += deltas[1]
+                legs_target_positions[i][2] += deltas[2]  # If you want to move Z (probably 0 for circle)
 
-            # Left legs
-            for leg in [legs_list[0], legs_list[3]]:
-                leg[0] -= x
-                leg[1] += y
 
             # Run this waypoint until every leg reaches it
             while self.robot_inverse_kinematics(
-                legs_list[0],
-                legs_list[1],
-                legs_list[2],
-                legs_list[3],
+                legs_target_positions[0],
+                legs_target_positions[1],
+                legs_target_positions[2],
+                legs_target_positions[3],
                 dt,
             ):
                 if self.plotting:
@@ -139,15 +156,6 @@ class Robot:
 
         self.move_all_legs(-radius, 0, 0, duration / 4)
 
-    def initialize_gait_cycle(self):
-        self.set_legs_stand
-        self.move_all_legs(0,0,-1, 1)
-        self.walking = True
-        self.gait_cycle_leg = 1
-
-    def update_gait_cycle(self, speed):
-        current_leg = self.legs[(self.gait_cycle_leg - 1) % 4]
-        
     def run_legs_stand(self, duration):
         """returns True while running and False when done"""
         return self.robot_forward_kinematics(self.legs[0].standing_positions, self.legs[1].standing_positions,self.legs[2].standing_positions,self.legs[3].standing_positions,duration)
@@ -175,14 +183,27 @@ class Robot:
         time.sleep(2)
         self.set_legs_sit()
 
-    def walking_gait(self, speed):
-        return
 
     def get_leg_base_positions(self):
         return_list = []
         for leg in self.legs:
             return_list.append((np.array([leg.basex, leg.basey, 0])))
         return return_list
+
+    
+    def initialize_gait_cycle(self):
+        self.set_legs_stand()
+        self.move_all_legs(0,0,1, 1)
+        self.walking = True
+        self.gait_cycle_leg = 0
+
+    def update_gait_cycle(self, speed):
+        current_leg_num = (self.gait_cycle_leg) % 4
+        self.move_leg(current_leg_num, 0,0,1,speed)
+        self.move_leg(current_leg_num, 0,3,0,speed)
+        self.move_leg(current_leg_num, 0,0,-1,speed)
+        self.gait_cycle_leg = current_leg_num+1
+        
 
     def open_plot_window(self):
         plt.ion()  # Interactive mode ON

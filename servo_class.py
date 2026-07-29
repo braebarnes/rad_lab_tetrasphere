@@ -1,8 +1,9 @@
 from time import sleep
 
 class Servo:
-    def __init__(self, kit, pin, direction = 1, home_offset = 0, standing_default = 0, sitting_default = 0, rolling_default = 0, angle = 0, min_angle=-120, max_angle=120):
+    def __init__(self, kit, robot_attached, pin, direction = 1, home_offset = 0, standing_default = 0, sitting_default = 0, rolling_default = 0, angle = 0, min_angle=-120, max_angle=120):
         self.servo_controller = kit
+        self.robot_attached = robot_attached
         self.pin = pin
         self.direction = direction                  # direction the positive roation is
         self.home_offset = home_offset              # offset of the servo from zero
@@ -41,7 +42,7 @@ class Servo:
     def update(self):
         #send to controller on pin self.pin
         #print("setting pin", self.pin, "to", self.abs_angle)
-        self.servo_controller.servo[self.pin].angle = self.abs_angle
+        if (self.robot_attached): self.servo_controller.servo[self.pin].angle = self.abs_angle
         return
 
     def move_servo(self, angle, duration):
