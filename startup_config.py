@@ -13,24 +13,24 @@ servo_pins = [
 ]
 
 servo_directions = [
-    1,-1,1, #leg 1
+    -1,-1,1, #leg 1
     1,-1,1, #leg 2
     1,-1,1, #leg 3
     -1,-1,1, #leg 4
 ]
 
 servo_home_offsets = [
-    94,170,150, #leg 1
-    175,185,165, #leg 2
-    140,126,135, #leg 3
-    195,155,160, #leg 4
+    180,155,160, #leg 1
+    175,170,175, #leg 2
+    140,121,145, #leg 3
+    195,150,165, #leg 4
 ]
 
 servo_standing_defaults = [
-    15,60,55, #leg 1
-    15,60,55, #leg 2
-    -15,50,55, #leg 3
-    -15,50,55, #leg 4
+    15,45,45, #leg 1
+    15,45,45, #leg 2
+    -15,45,45, #leg 3
+    -15,45,45, #leg 4
 ]
 
 servo_sitting_defaults = [

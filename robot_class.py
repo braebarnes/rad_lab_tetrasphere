@@ -78,8 +78,13 @@ class Robot:
 
         legs_list = [self.legs[0].get_rel_xyz(), self.legs[1].get_rel_xyz(), self.legs[2].get_rel_xyz(), self.legs[3].get_rel_xyz()]
 
-        for leg in legs_list:
+        for leg in [legs_list[1], legs_list[2]]:
             leg[0] = leg[0] + x
+            leg[1] = leg[1] + y
+            leg[2] = leg[2] + z
+
+        for leg in [legs_list[0], legs_list[3]]:
+            leg[0] = leg[0] - x
             leg[1] = leg[1] + y
             leg[2] = leg[2] + z
 

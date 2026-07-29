@@ -98,7 +98,7 @@ l4_xyz = list(robot.legs[3].get_rel_xyz())
 legs_list = [l1_xyz, l2_xyz, l3_xyz, l4_xyz]
 
 
-duration = 1.25  # seconds for each move
+duration = 0.6  # seconds for each move
 
 # robot.set_legs_home()
 # time.sleep(5)
@@ -131,8 +131,10 @@ while (True):
     robot.move_all_legs(0,-3,0,duration)
     robot.move_all_legs(0,6,0,duration*2)
     robot.move_all_legs(0,-3,0,duration)
-    robot.move_all_legs(-2,0,0,duration)
-    robot.move_all_legs(2,0,0,duration)
+    robot.move_all_legs(0,0,-1,duration)
+    robot.move_all_legs(-3,0,0,duration)
+    robot.move_all_legs(6,0,0,duration*2)
+    robot.move_all_legs(-3,0,0,duration)
     
     
     break

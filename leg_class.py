@@ -221,11 +221,11 @@ class Leg:
 
         p1 = np.array([self.basex, self.basey, 0])
 
-        direction = 1 if self.basex >= 0 else -1
+        direction_x = 1 if self.basex >= 0 else -1
         
-        p2 = p1 + np.array([direction * L1 * np.cos(theta1), direction * L1 * np.sin(theta1), 0])
-        p3 = p2 + np.array([direction * L2 * np.cos(theta1) * np.cos(theta2), direction * L2 * np.sin(theta1) * np.cos(theta2), -L2 * np.sin(theta2)])
-        pf = p3 + np.array([direction *  L3 * np.cos(theta1) * np.cos(theta2 + theta3), direction * L3 * np.sin(theta1) * np.cos(theta2 + theta3),-L3 * np.sin(theta2 + theta3)])
+        p2 = p1 + np.array([direction_x * L1 * np.cos(theta1), direction_x * L1 * np.sin(theta1), 0])
+        p3 = p2 + np.array([direction_x * L2 * np.cos(theta1) * np.cos(theta2), direction_x * L2 * np.sin(theta1) * np.cos(theta2), -L2 * np.sin(theta2)])
+        pf = p3 + np.array([direction_x *  L3 * np.cos(theta1) * np.cos(theta2 + theta3), direction_x * L3 * np.sin(theta1) * np.cos(theta2 + theta3),-L3 * np.sin(theta2 + theta3)])
 
         return [tuple(p1), tuple(p2), tuple(p3), tuple(pf)]
 
