@@ -195,15 +195,28 @@ class Robot:
         self.set_legs_stand()
         self.move_all_legs(0,0,1, 1)
         self.walking = True
-        self.gait_cycle_leg = 0
+        self.gait_cycle_leg = 1
 
     def update_gait_cycle(self, speed):
-        current_leg_num = (self.gait_cycle_leg) % 4
-        self.move_leg(current_leg_num, 0,0,1,speed)
-        self.move_leg(current_leg_num, 0,3,0,speed)
-        self.move_leg(current_leg_num, 0,0,-1,speed)
-        self.gait_cycle_leg = current_leg_num+1
+
+        self.legs[self.gait_cycle_leg].set_light(255)
         
+        if (self.gait_cycle_leg == 1):
+            self.move_all_legs(0,-3,0, speed)
+
+        current_leg_num = (self.gait_cycle_leg) % 4
+        self.move_leg(current_leg_num, 0,0,1,speed/3)
+        self.move_leg(current_leg_num, 0,6,0,speed)
+        self.move_leg(current_leg_num, 0,0,-1,speed/3)
+
+        self.legs[self.gait_cycle_leg].set_light(0)
+        if (self.gait_cycle_leg == 0): self.gait_cycle_leg = 2
+        elif (self.gait_cycle_leg == 2): self.gait_cycle_leg = 3
+        elif (self.gait_cycle_leg == 3): self.gait_cycle_leg = 1
+        elif (self.gait_cycle_leg == 1): self.gait_cycle_leg = 0   
+
+        if (self.gait_cycle_leg == 1):
+            self.move_all_legs(0,-3,0, speed)     
 
     def open_plot_window(self):
         plt.ion()  # Interactive mode ON

@@ -6,7 +6,7 @@ from led_class import LED
 from robot_class import Robot
 import numpy as np
 
-robot_attached = False
+robot_attached = True
 plotting = not robot_attached
 
 if (robot_attached):
@@ -53,8 +53,6 @@ if plotting: robot.open_plot_window()
 
 duration = 0.35  # seconds for each move
 
-robot.legs[2].set_light(255)
-
 robot.set_legs_stand()
 time.sleep(1)
 
@@ -76,8 +74,16 @@ while (True):
     # robot.move_legs_circle(2.5,duration*3)
     #break
     
-    gait_speed = 1
+    gait_speed = 0.75
     robot.initialize_gait_cycle()
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
+    robot.update_gait_cycle(gait_speed)
     robot.update_gait_cycle(gait_speed)
     robot.update_gait_cycle(gait_speed)
     robot.update_gait_cycle(gait_speed)
