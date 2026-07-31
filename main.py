@@ -4,6 +4,7 @@ from servo_class import Servo
 from leg_class import Leg
 from led_class import LED
 from robot_class import Robot
+from motor_class import Motor
 import numpy as np
 
 robot_attached = True
@@ -47,7 +48,9 @@ legs.append(Leg("front left", -startup_config.base_width / 2, startup_config.bas
 legs.append(Leg("back right", startup_config.base_width / 2, -startup_config.base_height / 2, servos[6], servos[7], servos[8], LED(led_pins[2], robot_attached)))
 legs.append(Leg("back left", -startup_config.base_width / 2, -startup_config.base_height / 2, servos[9], servos[10], servos[11], LED(led_pins[3], robot_attached)))
 
-robot = Robot(legs, plotting = plotting, robot_attached = robot_attached) # TODO add motor
+motor = Motor()
+
+robot = Robot(legs, motor, plotting = plotting, robot_attached = robot_attached) # TODO add motor
 
 if plotting: robot.open_plot_window()
 
@@ -58,36 +61,54 @@ time.sleep(1)
 
 while (True):
 
-    # robot.move_all_legs(0,0,1.5,duration)
-    # robot.legs[2].set_light(0)
-    # robot.move_all_legs(0,0,-2,duration)
-    # robot.legs[2].set_light(255)
-    # robot.move_all_legs(0,0,3,duration)
-    # robot.legs[2].set_light(0)
-    # robot.move_all_legs(0,-3,0,duration)
-    # robot.move_all_legs(0,6,0,duration*2)
-    # robot.move_all_legs(0,-3,0,duration)
-    # robot.move_all_legs(0,0,-1,duration)
-    # robot.move_all_legs(-3,0,0,duration)
-    # robot.move_all_legs(6,0,0,duration*2)
-    # robot.move_all_legs(-3,0,0,duration)
-    # robot.move_legs_circle(2.5,duration*3)
-    #break
-    
-    gait_speed = 0.75
-    robot.initialize_gait_cycle()
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
-    robot.update_gait_cycle(gait_speed)
+    robot.leg_led_blink()
+    time.sleep(0.1)
+    robot.leg_led_blink()
+    time.sleep(0.1)
+    robot.leg_led_blink()
+    time.sleep(0.1)
+
+    robot.move_all_legs(0,0,1.5,duration)
+    robot.legs[2].set_light(0)
+    robot.move_all_legs(0,0,-2,duration)
+    robot.legs[2].set_light(255)
+    robot.move_all_legs(0,0,3,duration)
+    robot.legs[2].set_light(0)
+    robot.move_all_legs(0,-3,0,duration)
+    robot.move_all_legs(0,6,0,duration*2)
+    robot.move_all_legs(0,-3,0,duration)
+    robot.move_all_legs(0,0,-1,duration)
+    robot.move_all_legs(-3,0,0,duration)
+    robot.move_all_legs(6,0,0,duration*2)
+    robot.move_all_legs(-3,0,0,duration)
+    robot.move_legs_circle(2.5,duration*3)
+
+    time.sleep(0.25)
+
+    robot.set_roll_speed(1)
+    time.sleep(2)
+    robot.set_roll_speed(0)
+    time.sleep(0.25)
+    robot.set_roll_speed(-1)
+    time.sleep(2)
+    robot.set_roll_speed(0)
+
     break
+    
+    # gait_speed = 0.75
+    # robot.initialize_gait_cycle()
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # robot.update_gait_cycle(gait_speed)
+    # break
 
     

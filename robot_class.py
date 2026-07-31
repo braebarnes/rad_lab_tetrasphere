@@ -3,17 +3,21 @@ import servo_class
 import numpy as np 
 import time
 from leg_class import Leg
+from motor_class import Motor
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D    # needed for 3D plotting
 
 
 class Robot:
-    def __init__(self, legs: List[Leg], motor=None, plotting = False, robot_attached = True, leg_width = 6.86362, leg_height = 5.01285, shell_height = 6.0301):
+    def __init__(self, legs: List[Leg], motor: Motor = None, plotting = False, robot_attached = True, leg_width = 6.86362, leg_height = 5.01285, shell_height = 6.0301):
         self.legs = legs
+        self.motor = motor
+
         self.state = "walking"
         self.leg_width = leg_width
         self.leg_height = leg_height
         self.shell_height = shell_height
+
 
         self.transition_time = 0.5          # seconds
         self.plotting = plotting
@@ -22,6 +26,9 @@ class Robot:
         self.gait_cycle_leg = 0
 
         self.robot_attached = robot_attached
+
+    def set_roll_speed(self, velocity):
+        self.motor.set_velocity(velocity)
 
     def set_legs_stand(self):
         for leg in self.legs:
