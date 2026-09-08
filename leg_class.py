@@ -5,7 +5,7 @@ import numpy as np
 import time
 
 class Leg:
-    def __init__(self, name, basex, basey, servo1: Servo, servo2: Servo, servo3: Servo, led: LED, L1 = 3.685, L2 = 5.569, L3 = 5.401):
+    def __init__(self, name, basex, basey, servo1: Servo, servo2: Servo, servo3: Servo, led: LED, robot_attached, L1 = 3.685, L2 = 5.569, L3 = 5.401):
         self.name = name
         self.basex = basex
         self.basey = basey
@@ -14,6 +14,8 @@ class Leg:
         self.lower = servo3
         self.servos = [self.upper, self.middle, self.lower]
         self.led = led
+
+        self.robot_attached = robot_attached
 
         self.L1 = L1
         self.L2 = L2
@@ -69,8 +71,8 @@ class Leg:
 
     def run_forward_kinematics(self, target_theta1, target_theta2, target_theta3, duration, step_time=0.02):
         """ Returns True while running, False when completed"""
-
-        if ((self._motion_complete is True) and (self._theta1 is not target_theta1) and (self._theta2 is not target_theta2) and (self._theta2 is not target_theta2)):
+        
+        if ((self._motion_complete is True) and (self._theta1 is not target_theta1) and (self._theta2 is not target_theta2) and (self._theta3 is not target_theta3)):
             self._forward_start_theta1 = self._theta1
             self._forward_start_theta2 = self._theta2
             self._forward_start_theta3 = self._theta3
@@ -108,6 +110,8 @@ class Leg:
 
         self.set_forward_kinematics(angle1, angle2, angle3, degrees=True)
         self._motion_last_update_time = now
+
+        self.update_internal_angles()
 
         if (angle1 == target_theta1 and angle2 == target_theta2 and angle3 == target_theta3):
             self._motion_complete = True # angles have arrived
@@ -210,7 +214,7 @@ class Leg:
 
         self.set_forward_kinematics(theta1, theta2, theta3, degrees = False)
 
-    def get_joint_positions(self):
+    def get_joint_positions(self, display = False):
         # Returns a list of 4 tuples [(x0,y0,z0), (x1,y1,z1), (x2,y2,z2), (x3,y3,z3)]
         # Base at (0,0,0), then each link follows from FK
         theta1 = np.deg2rad(self.upper.angle)
@@ -222,6 +226,9 @@ class Leg:
         p1 = np.array([self.basex, self.basey, 0])
 
         direction_x = 1 if self.basex >= 0 else -1
+
+        if (self.basex < 0 and self.basey < 0 and display): theta1 += np.deg2rad(30)
+        if (self.basex < 0 and self.basey > 0 and display): theta1 -= np.deg2rad(30)
         
         p2 = p1 + np.array([direction_x * L1 * np.cos(theta1), direction_x * L1 * np.sin(theta1), 0])
         p3 = p2 + np.array([direction_x * L2 * np.cos(theta1) * np.cos(theta2), direction_x * L2 * np.sin(theta1) * np.cos(theta2), -L2 * np.sin(theta2)])
@@ -233,6 +240,9 @@ class Leg:
         abs_pos = self.get_joint_positions()[3] #final point only
         rel_pos = [abs_pos[0] - self.basex, abs_pos[1] - self.basey, abs_pos[2]]
         return rel_pos
+
+    def get_angles(self):
+        return [self._theta1, self._theta2, self._theta3]
 
     def update_internal_xyz(self):
         self._x, self._y, self._z = self.get_rel_xyz()

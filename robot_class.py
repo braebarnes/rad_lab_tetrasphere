@@ -27,8 +27,10 @@ class Robot:
 
         self.robot_attached = robot_attached
 
+        self.start_delay_time = 0
+
     def set_roll_speed(self, velocity):
-        self.motor.set_velocity(velocity)
+        if (self.robot_attached): self.motor.set_velocity(velocity)
 
     def set_legs_stand(self):
         for leg in self.legs:
@@ -83,6 +85,8 @@ class Robot:
             return False
         return True
 
+    
+
     def get_leg_deltas(self, leg_number, x, y, z):
         if (self.robot_attached == False):
             return [x,y,z]
@@ -117,6 +121,62 @@ class Robot:
         legs_target_positions[leg_num][2] += deltas[2]
 
         while (self.robot_inverse_kinematics(legs_target_positions[0], legs_target_positions[1], legs_target_positions[2], legs_target_positions[3], duration)):
+            if (self.plotting):
+                self.plot_window_update()
+            continue
+        return False
+
+    def move_all_legs_forwards(self, a1, a2, a3, duration):
+    
+        legs_target_angles = [self.legs[0].get_angles(), self.legs[1].get_angles(), self.legs[2].get_angles(), self.legs[3].get_angles()]
+
+        for i in range(4):
+            legs_target_angles[i][0] += a1
+            legs_target_angles[i][1] += a2
+            legs_target_angles[i][2] += a3
+
+        while (self.robot_forward_kinematics(legs_target_angles[0], legs_target_angles[1], legs_target_angles[2], legs_target_angles[3], duration)):
+                if (self.plotting):
+                    self.plot_window_update()
+                continue
+        return False
+
+    def move_all_legs_seperate_forwards(self, a11, a12, a13, a21, a22, a23, a31, a32, a33, a41, a42, a43, duration):
+        
+            legs_target_angles = [self.legs[0].get_angles(), self.legs[1].get_angles(), self.legs[2].get_angles(), self.legs[3].get_angles()]
+    
+            legs_target_angles[0][0] += a11
+            legs_target_angles[0][1] += a12
+            legs_target_angles[0][2] += a13
+
+            legs_target_angles[1][0] += a21
+            legs_target_angles[1][1] += a22
+            legs_target_angles[1][2] += a23
+
+            legs_target_angles[2][0] += a31
+            legs_target_angles[2][1] += a32
+            legs_target_angles[2][2] += a33
+
+            legs_target_angles[3][0] += a41
+            legs_target_angles[3][1] += a42
+            legs_target_angles[3][2] += a43
+    
+            while (self.robot_forward_kinematics(legs_target_angles[0], legs_target_angles[1], legs_target_angles[2], legs_target_angles[3], duration)):
+                    if (self.plotting):
+                        self.plot_window_update()
+                    continue
+            return False
+
+    
+    def move_leg_forwards(self, leg, a1, a2, a3, duration):
+    
+        legs_target_angles = [self.legs[0].get_angles(), self.legs[1].get_angles(), self.legs[2].get_angles(), self.legs[3].get_angles()]
+
+        legs_target_angles[leg][0] += a1
+        legs_target_angles[leg][1] += a2
+        legs_target_angles[leg][2] += a3
+
+        while (self.robot_forward_kinematics(legs_target_angles[0], legs_target_angles[1], legs_target_angles[2], legs_target_angles[3], duration)):
             if (self.plotting):
                 self.plot_window_update()
             continue
@@ -204,6 +264,12 @@ class Robot:
         self.walking = True
         self.gait_cycle_leg = 1
 
+    def move_single_gait(self, speed):
+        self.update_gait_cycle(speed)
+        self.update_gait_cycle(speed)
+        self.update_gait_cycle(speed)
+        self.update_gait_cycle(speed)
+
     def update_gait_cycle(self, speed):
 
         self.legs[self.gait_cycle_leg].set_light(255)
@@ -223,7 +289,15 @@ class Robot:
         elif (self.gait_cycle_leg == 1): self.gait_cycle_leg = 0   
 
         if (self.gait_cycle_leg == 1):
-            self.move_all_legs(0,-3,0, speed)     
+            self.move_all_legs(0,-3,0, speed)   
+
+    def delay(self, delay_time):
+        self.start_delay_time = time.time()
+        while (time.time() - (delay_time) < self.start_delay_time):
+            if (self.plotting):
+                self.plot_window_update()
+        self.start_delay_time = 0
+
 
     def open_plot_window(self):
         plt.ion()  # Interactive mode ON
@@ -239,7 +313,7 @@ class Robot:
         self.ax.cla()  # Clear the axes
 
         for leg in self.legs:
-            positions = leg.get_joint_positions()
+            positions = leg.get_joint_positions(display=True)
             xs, ys, zs = zip(*positions)
             self.ax.plot(xs, ys, zs, marker='o')  # Plot the linkage as a line
 

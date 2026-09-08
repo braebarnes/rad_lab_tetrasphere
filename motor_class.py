@@ -5,15 +5,16 @@ import time
 from time import sleep
 
 class Motor:
-    def __init__(self):
+    def __init__(self, robot_attached):
         self.mode = "none"
         self.odrv = None
 
-        # Find the ODrive (wait until it's connected)
-        print("Searching for ODrive...")
-        self.odrv = odrive.find_any()
-        print("ODrive found!")
-        
+        if (robot_attached):
+            # Find the ODrive (wait until it's connected)
+            print("Searching for ODrive...")
+            self.odrv = odrive.find_any()
+            print("ODrive found!")
+            
     def set_to_velocity_control(self):
         # Set control mode to velocity control
         self.odrv.axis0.controller.config.control_mode = CONTROL_MODE_VELOCITY_CONTROL
