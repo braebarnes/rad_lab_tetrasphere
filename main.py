@@ -82,13 +82,15 @@ robot.delay(1)
 while (True):
  
     
-   
-    gait_speed = 0.3
+    gait_speed = 0.2
+    stride_length = 4
     robot.initialize_gait_cycle()
-    robot.move_single_gait(gait_speed)
-    robot.move_single_gait(gait_speed)
-    robot.move_single_gait(gait_speed)
+    robot.move_single_gait(gait_speed, stride_length)
+    robot.move_single_gait(gait_speed, stride_length)
+    robot.move_single_gait(gait_speed, stride_length)
+    robot.move_single_gait(gait_speed, stride_length)
 
+    robot.move_all_legs(0,0,-1, 0.5)
 
     break
     robot.move_all_legs(0,0,3, 1)

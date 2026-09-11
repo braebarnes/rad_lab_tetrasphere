@@ -286,37 +286,36 @@ class Robot:
     
     def initialize_gait_cycle(self):
         self.set_legs_stand()
-        self.move_all_legs(0,0,1, 1)
+        self.move_all_legs(0,0,1, 0.5)
         self.walking = True
         self.gait_cycle_leg = 1
 
-    def move_single_gait(self, speed):
-        self.update_gait_cycle(speed)
-        self.update_gait_cycle(speed)
-        self.update_gait_cycle(speed)
-        self.update_gait_cycle(speed)
+    def move_single_gait(self, speed, stride_length):
+        self.update_gait_cycle(speed, stride_length)
+        self.update_gait_cycle(speed, stride_length)
+        self.update_gait_cycle(speed, stride_length)
+        self.update_gait_cycle(speed, stride_length)
 
-    def update_gait_cycle(self, speed):
+    def update_gait_cycle(self, speed, stride_length):
 
         self.legs[self.gait_cycle_leg].set_light(255)
         
-        stride_length = 4
-        stride_height = 1.5
+        stride_height = 2
 
         if (self.gait_cycle_leg == 1):
             self.move_all_legs(0,-stride_length/2,0, speed)
         elif (self.gait_cycle_leg == 0):
             self.move_all_legs(0,stride_length/2,0, speed)
         elif (self.gait_cycle_leg == 2):
-            self.move_all_legs(0,-stride_length,0, speed)
+            self.move_all_legs(0,-stride_length,0, speed*2.4)
         elif (self.gait_cycle_leg == 3):
             self.move_all_legs(0,stride_length/2,0, speed)
         #self.move_all_legs(0,-1.5,0, speed)
 
         current_leg_num = (self.gait_cycle_leg) % 4
-        self.move_leg(current_leg_num, 0,0,stride_height,speed/3)
+        self.move_leg(current_leg_num, 0,0,stride_height,speed)
         self.move_leg(current_leg_num, 0,stride_length,0,speed)
-        self.move_leg(current_leg_num, 0,0,-stride_height,speed/3)
+        self.move_leg(current_leg_num, 0,0,-stride_height,speed)
 
         self.legs[self.gait_cycle_leg].set_light(0)
         if (self.gait_cycle_leg == 0): self.gait_cycle_leg = 2
