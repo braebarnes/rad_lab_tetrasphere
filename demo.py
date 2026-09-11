@@ -8,7 +8,7 @@ from motor_class import Motor
 import numpy as np
 
  
-robot_attached = False
+robot_attached = True
 plotting = not robot_attached
 
 if (robot_attached):
@@ -62,7 +62,7 @@ robot = Robot(legs, motor, plotting = plotting, robot_attached = robot_attached)
  
 if plotting: robot.open_plot_window()
  
-duration = 1.5  # seconds for each move
+duration = 0.5  # seconds for each move
 #duration = 2 
  
 robot.leg_led_blink()
@@ -79,7 +79,7 @@ time.sleep(1)
  
 while (True):
  
-    if (robot_attached): button.wait_for_press()
+    #if (robot_attached): button.wait_for_press()
  
     #time.sleep(3)
  

@@ -20,10 +20,10 @@ servo_directions = [
 ]
 
 servo_home_offsets = [
-    180,155,160, #leg 0
-    175,170,175, #leg 1
-    140,121,145, #leg 2
-    195,150,165, #leg 3
+    180,155,105, #leg 0
+    175,170,115, #leg 1
+    140,121,90, #leg 2
+    195,150,115, #leg 3
 ]
 
 servo_standing_defaults = [

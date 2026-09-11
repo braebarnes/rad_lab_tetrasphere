@@ -8,7 +8,7 @@ from motor_class import Motor
 import numpy as np
 
  
-robot_attached = False
+robot_attached = True
 plotting = not robot_attached
 
 if (robot_attached):
@@ -75,56 +75,70 @@ time.sleep(0.1)
 time.sleep(0.5)
  
 robot.set_legs_stand()
-time.sleep(1)
+robot.delay(1)
+#robot.set_legs_home()
+#time.sleep(100)
  
 while (True):
  
     
    
-    gait_speed = 0.75
+    gait_speed = 0.3
     robot.initialize_gait_cycle()
     robot.move_single_gait(gait_speed)
+    robot.move_single_gait(gait_speed)
+    robot.move_single_gait(gait_speed)
 
-    robot.move_all_legs(0,0,1.5, 0.5)
 
-    robot.move_all_legs_forwards(0,-45,-90,1)
+    break
+    robot.move_all_legs(0,0,3, 1)
 
-    robot.set_roll_speed(1)
-    robot.delay(2)
+    robot.move_all_legs_forwards(0,-60,-90,2)
 
-    robot.move_all_legs_seperate_forwards( 
-                                 0,-45,0,
-                                 0, 30, 0,
-                                 0, -45, 0,
-                                 0, 30, 0,
-                                 1)
-    robot.delay(1.5)
+    # for i in range(25):
+    #     robot.set_roll_speed(i)
+    #     robot.delay(0.5)
 
-    robot.move_all_legs_seperate_forwards( 
-                                     0,75,0,
-                                     0, -75, 0,
-                                     0, 75, 0,
-                                     0, -75, 0,
-                                     2)
-    robot.delay(1.5)
+    # robot.delay(1.5)
 
-    robot.move_all_legs_seperate_forwards( 
-                                     0,-30,0,
-                                     0, 45, 0,
-                                     0, -30, 0,
-                                     0, 45, 0,
-                                     1)
+    # for i in range(25):
+    #     robot.set_roll_speed(24 -i)
+    #     robot.delay(0.5)
 
-    robot.delay(1)
+
+    # robot.move_all_legs_seperate_forwards(
+    #                              0,-45,0,
+    #                              0, -45, 0,
+    #                              0, 30, 0,
+    #                              0, 30, 0,
+    #                              1)
+    # robot.delay(1.5)
+
+    # robot.move_all_legs_seperate_forwards( 
+    #                                  0,75,0,
+    #                                  0, 75, 0,
+    #                                  0, -75, 0,
+    #                                  0, -75, 0,
+    #                                  2)
+    # robot.delay(20)
+
+    # robot.move_all_legs_seperate_forwards( 
+    #                                  0,-30,0,
+    #                                  0, -30, 0,
+    #                                  0, 45, 0,
+    #                                  0, 45, 0,
+    #                                  1)
+
+    # robot.delay(1)
 
     robot.set_roll_speed(0)
 
-    robot.move_all_legs_forwards(0,45,90,1)
+    robot.move_all_legs_forwards(0,75,90,2)
 
-    robot.move_all_legs(0,0,-1.5, 0.5)
+    robot.move_all_legs(0,0,-3, 1)
 
-    robot.initialize_gait_cycle()
-    robot.move_single_gait(gait_speed)
+    # robot.initialize_gait_cycle()
+    # robot.move_single_gait(gait_speed)
 
     robot.delay(60)
     break

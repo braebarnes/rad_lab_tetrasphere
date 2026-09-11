@@ -93,7 +93,7 @@ class Robot:
         if (leg_number == 1 or leg_number == 2):
             return [x,y,z]
         elif (leg_number == 0 or leg_number == 3):
-            return [x,y,z]
+            return [-x,y,z]
 
     def move_all_legs(self, x, y, z, duration):
 
@@ -125,6 +125,32 @@ class Robot:
                 self.plot_window_update()
             continue
         return False
+
+    def move_all_legs_seperate_backwards(self, x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4, duration):
+        
+            legs_target_angles = [self.legs[0].get_rel_xyz(), self.legs[1].get_rel_xyz(), self.legs[2].get_rel_xyz(), self.legs[3].get_rel_xyz()]
+    
+            legs_target_positions[0][0] += x1
+            legs_target_positions[0][1] += y1
+            legs_target_positions[0][2] += z1
+
+            legs_target_positions[1][0] += x2
+            legs_target_positions[1][1] += y2
+            legs_target_positions[1][2] += z2
+
+            legs_target_positions[2][0] += x3
+            legs_target_positions[2][1] += y3
+            legs_target_positions[2][2] += z3
+
+            legs_target_positions[3][0] += x4
+            legs_target_positions[3][1] += y4
+            legs_target_positions[3][2] += z4
+    
+            while (self.robot_inverse_kinematics(legs_target_positions[0], legs_target_positions[1], legs_target_positions[2], legs_target_positions[3], duration)):
+                    if (self.plotting):
+                        self.plot_window_update()
+                    continue
+            return False
 
     def move_all_legs_forwards(self, a1, a2, a3, duration):
     
@@ -274,13 +300,23 @@ class Robot:
 
         self.legs[self.gait_cycle_leg].set_light(255)
         
+        stride_length = 4
+        stride_height = 1.5
+
         if (self.gait_cycle_leg == 1):
-            self.move_all_legs(0,-3,0, speed)
+            self.move_all_legs(0,-stride_length/2,0, speed)
+        elif (self.gait_cycle_leg == 0):
+            self.move_all_legs(0,stride_length/2,0, speed)
+        elif (self.gait_cycle_leg == 2):
+            self.move_all_legs(0,-stride_length,0, speed)
+        elif (self.gait_cycle_leg == 3):
+            self.move_all_legs(0,stride_length/2,0, speed)
+        #self.move_all_legs(0,-1.5,0, speed)
 
         current_leg_num = (self.gait_cycle_leg) % 4
-        self.move_leg(current_leg_num, 0,0,1,speed/3)
-        self.move_leg(current_leg_num, 0,6,0,speed)
-        self.move_leg(current_leg_num, 0,0,-1,speed/3)
+        self.move_leg(current_leg_num, 0,0,stride_height,speed/3)
+        self.move_leg(current_leg_num, 0,stride_length,0,speed)
+        self.move_leg(current_leg_num, 0,0,-stride_height,speed/3)
 
         self.legs[self.gait_cycle_leg].set_light(0)
         if (self.gait_cycle_leg == 0): self.gait_cycle_leg = 2
@@ -289,7 +325,43 @@ class Robot:
         elif (self.gait_cycle_leg == 1): self.gait_cycle_leg = 0   
 
         if (self.gait_cycle_leg == 1):
-            self.move_all_legs(0,-3,0, speed)   
+            self.move_all_legs(0,-stride_length/2,0, speed)   
+    
+    def update_gait_cycle_2(self, speed):
+
+        self.legs[self.gait_cycle_leg].set_light(255)
+        
+        stride_length = 4
+        stride_height = 1.5
+
+        #move_all_legs_seperate_backwards
+
+        if (self.gait_cycle_leg == 1):
+            self.move_all_legs(0,-stride_length/2,0, speed)
+            self.move_leg(self.gait_cycle_leg, 0,0,stride_height,speed/3)
+            self.move_leg(self.gait_cycle_leg, 0,0,stride_height,speed/3)
+            self.move_leg(self.gait_cycle_leg, 0,0,stride_height,speed/3)
+        elif (self.gait_cycle_leg == 0):
+            self.move_all_legs(0,stride_length/2,0, speed)
+        elif (self.gait_cycle_leg == 2):
+            self.move_all_legs(0,-stride_length,0, speed)
+        elif (self.gait_cycle_leg == 3):
+            self.move_all_legs(0,stride_length/2,0, speed)
+        #self.move_all_legs(0,-1.5,0, speed)
+
+        # current_leg_num = (self.gait_cycle_leg) % 4
+        # self.move_leg(current_leg_num, 0,0,stride_height,speed/3)
+        # self.move_leg(current_leg_num, 0,stride_length,0,speed)
+        # self.move_leg(current_leg_num, 0,0,-stride_height,speed/3)
+
+        self.legs[self.gait_cycle_leg].set_light(0)
+        if (self.gait_cycle_leg == 0): self.gait_cycle_leg = 2
+        elif (self.gait_cycle_leg == 2): self.gait_cycle_leg = 3
+        elif (self.gait_cycle_leg == 3): self.gait_cycle_leg = 1
+        elif (self.gait_cycle_leg == 1): self.gait_cycle_leg = 0   
+
+        if (self.gait_cycle_leg == 1):
+            self.move_all_legs(0,-stride_length/2,0, speed)  
 
     def delay(self, delay_time):
         self.start_delay_time = time.time()
