@@ -35,9 +35,10 @@ class Leg:
 
         self._motion_complete = True
         self._motion_last_update_time = 0      #save for later
-        self._forward_start_theta1 = None
-        self._forward_start_theta2 = None
-        self._forward_start_theta3 = None
+        self._motion_start_time = 0
+        self._forward_start_theta1 = 0
+        self._forward_start_theta2 = 0
+        self._forward_start_theta3 = 0
 
         self._x, self._y, self._z = self.get_rel_xyz()
 
@@ -72,16 +73,25 @@ class Leg:
     def run_forward_kinematics(self, target_theta1, target_theta2, target_theta3, duration, step_time=0.02):
         """ Returns True while running, False when completed"""
         
-        if ((self._motion_complete is True) and (self._theta1 is not target_theta1) and (self._theta2 is not target_theta2) and (self._theta3 is not target_theta3)):
+        if ((abs(target_theta1 - self._theta1) < 1e-5) and (abs(target_theta2 - self._theta2) < 1e-5) and (abs(target_theta3 - self._theta3) < 1e-5)):
+            self._motion_complete = True
+            return False
+
+        if (self._motion_complete):
             self._forward_start_theta1 = self._theta1
             self._forward_start_theta2 = self._theta2
             self._forward_start_theta3 = self._theta3
             self._motion_last_update_time = time.time()
+            self._motion_start_time = time.time()
             self._motion_complete = False
-        elif (self._motion_complete): #if motion is complete and angles are set angles
-            print("leg", self.name, "has arrived")
-            return False
         
+        now = time.time()
+
+        if ((now - self._motion_start_time) > (duration + step_time)):  # If the total duration has passed, set to target angles and return False
+            #print("leg", self.name, "has arrived at target angles")
+            self._motion_complete = True
+            return False
+
         now = time.time()
         if now - self._motion_last_update_time < step_time: return True #it is not time for the next step yet so return true to pass
 
@@ -113,8 +123,9 @@ class Leg:
 
         self.update_internal_angles()
 
-        if (angle1 == target_theta1 and angle2 == target_theta2 and angle3 == target_theta3):
-            self._motion_complete = True # angles have arrived
+        # if (angle1 == target_theta1 and angle2 == target_theta2 and angle3 == target_theta3):
+        #     self._motion_complete = True # angles have arrived
+        #     return False
 
         return True
 
@@ -123,18 +134,25 @@ class Leg:
 
         self.update_internal_xyz()
 
+        if ((abs(target_x - self._x) < 1e-5) and (abs(target_y - self._y) < 1e-5) and (abs(target_z - self._z) < 1e-5)):
+            self._motion_complete = True
+            return False
+
         # If completed and target is different, initialize trajectory
-        if self._motion_complete and (abs(self._x - target_x) > 1e-5 or abs(self._y - target_y) > 1e-5 or abs(self._z - target_z) > 1e-5):
+        if self._motion_complete:
             self._start_x = self._x
             self._start_y = self._y
             self._start_z = self._z
             self._motion_last_update_time = time.time()
             self._motion_complete = False
-        elif self._motion_complete:  # Already at target, nothing to do
-            print("leg", self.name, "has arrived at target position")
-            return False
+            self._motion_start_time = time.time()
 
         now = time.time()
+
+        if ((now - self._motion_start_time) > (duration + step_time)):  # If the total duration has passed, set to target angles and return False
+            self._motion_complete = True
+            return False
+
         if now - self._motion_last_update_time < step_time:
             return True  # Not time for the next step
 
@@ -168,12 +186,12 @@ class Leg:
         # Update internal xyz
         self.update_internal_xyz()
         
-        # Check completion
-        if (abs(interp_x - target_x) < 1e-5 and
-            abs(interp_y - target_y) < 1e-5 and
-            abs(interp_z - target_z) < 1e-5):
-            print("true")
-            self._motion_complete = True
+        # # Check completion
+        # if (abs(interp_x - target_x) < 1e-5 and
+        #     abs(interp_y - target_y) < 1e-5 and
+        #     abs(interp_z - target_z) < 1e-5):
+        #     print("true")
+        #     self._motion_complete = True
 
         
         return True

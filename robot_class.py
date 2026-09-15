@@ -6,14 +6,28 @@ from leg_class import Leg
 from motor_class import Motor
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D    # needed for 3D plotting
-
+from imu_class import IMU
 
 class Robot:
-    def __init__(self, legs: List[Leg], motor: Motor = None, plotting = False, robot_attached = True, leg_width = 6.86362, leg_height = 5.01285, shell_height = 6.0301):
+    def __init__(self, legs: List[Leg], motor: Motor = None, imu: IMU = None, plotting = False, robot_attached = True, leg_width = 6.86362, leg_height = 5.01285, shell_height = 6.0301):
         self.legs = legs
         self.motor = motor
+        self.imu = imu
+
+        self.roll_offset = -3.5 #roll angle offset to correct for IMU mounting angle
+        self.roll_angle = 0
+        self.roll_pid_integral = 0
+        self.roll_pid_previous_error = 0
+        self.roll_pid_previous_time = None
+
+        self.roll_kp = 0.7
+        self.roll_ki = 0.1
+        self.roll_kd = 0.3
+        self.roll_integral_limit = 20
+        self.roll_output_limit = 45
 
         self.state = "walking"
+
         self.leg_width = leg_width
         self.leg_height = leg_height
         self.shell_height = shell_height
@@ -32,17 +46,123 @@ class Robot:
     def set_roll_speed(self, velocity):
         if (self.robot_attached): self.motor.set_velocity(velocity)
 
+    # def set_roll_angle(self, set_angle):
+    #     roll, pitch, yaw = self.imu.read_data()
+    #     self.roll_angle = (self.roll_offset - roll)
+        
+    #     leg_set_angle = self.roll_angle - set_angle
+
+    #     print("set angle", set_angle)
+    #     print("read angle: ", self.roll_angle)
+    #     print("leg_set_angle angle: ", leg_set_angle)
+    #     print()
+
+
+    #     if (leg_set_angle > 45): leg_set_angle = 45
+    #     elif (leg_set_angle < -45): leg_set_angle = -45
+
+    #     if (set_angle > self.roll_offset):
+            
+    #         legs_angles = [self.legs[0].get_angles(), self.legs[1].get_angles(), self.legs[2].get_angles(), self.legs[3].get_angles()]
+
+    #         self.set_all_legs_seperate_forwards( 
+    #             legs_angles[0][0],-58.04 + leg_set_angle,legs_angles[0][2],
+    #             legs_angles[1][0],-58.04 + leg_set_angle,legs_angles[1][2],
+    #             legs_angles[2][0],-58.04 - leg_set_angle,legs_angles[2][2],
+    #             legs_angles[3][0],-58.04 - leg_set_angle,legs_angles[3][2],
+    #             0.02)
+    #     elif (set_angle < self.roll_offset):
+
+    #         legs_angles = [self.legs[0].get_angles(), self.legs[1].get_angles(), self.legs[2].get_angles(), self.legs[3].get_angles()]
+
+    #         self.set_all_legs_seperate_forwards( 
+    #             legs_angles[0][0],-58.04 - leg_set_angle,legs_angles[0][2],
+    #             legs_angles[1][0],-58.04 - leg_set_angle,legs_angles[1][2],
+    #             legs_angles[2][0],-58.04 + leg_set_angle,legs_angles[2][2],
+    #             legs_angles[3][0],-58.04 + leg_set_angle,legs_angles[3][2],
+    #             0.02)
+
+    def set_roll_angle(self, set_angle):
+        roll, pitch, yaw = self.imu.read_data()
+        self.roll_angle = (self.roll_offset - roll)
+        error = set_angle - self.roll_angle
+        now = time.time()
+
+        print("set angle", set_angle)
+        print("read angle: ", self.roll_angle)
+        
+
+        if self.roll_pid_previous_time is None:
+            dt = 0
+        else:
+            dt = now - self.roll_pid_previous_time
+
+        if dt > 0:
+            self.roll_pid_integral += error * dt
+            self.roll_pid_integral = max(
+                -self.roll_integral_limit,
+                min(self.roll_integral_limit, self.roll_pid_integral),
+            )
+            derivative = (error - self.roll_pid_previous_error) / dt
+        else:
+            derivative = 0
+
+        correction = (
+            self.roll_kp * error
+            + self.roll_ki * self.roll_pid_integral
+            + self.roll_kd * derivative
+        )
+        correction = max(
+            -self.roll_output_limit,
+            min(self.roll_output_limit, correction),
+        )
+
+        if (correction > 40): correction = 40
+        elif (correction < -40): correction = -40
+
+        print("error: ", error)
+        print("correction: ", correction)
+        print()
+
+        self.roll_pid_previous_error = error
+        self.roll_pid_previous_time = now
+
+        legs_angles = [leg.get_angles() for leg in self.legs]
+        self.set_all_legs_seperate_forwards(
+            legs_angles[0][0], -58.04 - correction, legs_angles[0][2],
+            legs_angles[1][0], -58.04 - correction, legs_angles[1][2],
+            legs_angles[2][0], -58.04 + correction, legs_angles[2][2],
+            legs_angles[3][0], -58.04 + correction, legs_angles[3][2],
+            0.02,
+        )
+            
+
     def set_legs_stand(self):
-        for leg in self.legs:
-            leg.stand()
+        if (self.state == "rolling"):
+            self.set_all_legs_seperate_forwards(
+                15,-58.04,-10.71, 
+                15,-58.04,-10.71, 
+                -15,-58.04,-10.71, 
+                -15,-58.04,-10.71, 
+                .5)
+            self.move_all_legs_forwards(0,70,105,1.5)
+            self.move_all_legs(0,0,-3, 1.5)
+        else:
+            for leg in self.legs:
+                leg.stand()
+        self.state = "standing"
 
     def set_legs_sit(self):
         for leg in self.legs:
             leg.sit()
 
     def set_legs_roll(self):
-        for leg in self.legs:
-            leg.roll()
+        if (self.state == "standing"):
+            self.move_all_legs(0,0,3, 1)
+            self.move_all_legs_forwards(0,-70,-105,1.5)
+        self.state = "rolling"
+        # for leg in self.legs:
+        #     leg.roll()
 
     def set_legs_home(self):
         for leg in self.legs:
@@ -167,6 +287,21 @@ class Robot:
                 continue
         return False
 
+    def set_all_legs_forwards(self, a1, a2, a3, duration):
+    
+        legs_target_angles = [self.legs[0].get_angles(), self.legs[1].get_angles(), self.legs[2].get_angles(), self.legs[3].get_angles()]
+
+        for i in range(4):
+            legs_target_angles[i][0] = a1
+            legs_target_angles[i][1] = a2
+            legs_target_angles[i][2] = a3
+
+        while (self.robot_forward_kinematics(legs_target_angles[0], legs_target_angles[1], legs_target_angles[2], legs_target_angles[3], duration)):
+                if (self.plotting):
+                    self.plot_window_update()
+                continue
+        return False
+
     def move_all_legs_seperate_forwards(self, a11, a12, a13, a21, a22, a23, a31, a32, a33, a41, a42, a43, duration):
         
             legs_target_angles = [self.legs[0].get_angles(), self.legs[1].get_angles(), self.legs[2].get_angles(), self.legs[3].get_angles()]
@@ -192,6 +327,33 @@ class Robot:
                         self.plot_window_update()
                     continue
             return False
+
+    def set_all_legs_seperate_forwards(self, a11, a12, a13, a21, a22, a23, a31, a32, a33, a41, a42, a43, duration):
+        
+        legs_target_angles = [self.legs[0].get_angles(), self.legs[1].get_angles(), self.legs[2].get_angles(), self.legs[3].get_angles()]
+
+        legs_target_angles[0][0] = a11
+        legs_target_angles[0][1] = a12
+        legs_target_angles[0][2] = a13
+
+        legs_target_angles[1][0] = a21
+        legs_target_angles[1][1] = a22
+        legs_target_angles[1][2] = a23
+
+        legs_target_angles[2][0] = a31
+        legs_target_angles[2][1] = a32
+        legs_target_angles[2][2] = a33
+
+        legs_target_angles[3][0] = a41
+        legs_target_angles[3][1] = a42
+        legs_target_angles[3][2] = a43
+    
+
+        while (self.robot_forward_kinematics(legs_target_angles[0], legs_target_angles[1], legs_target_angles[2], legs_target_angles[3], duration)):
+                if (self.plotting):
+                    self.plot_window_update()
+                continue
+        return False
 
     
     def move_leg_forwards(self, leg, a1, a2, a3, duration):

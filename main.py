@@ -6,6 +6,7 @@ from led_class import LED
 from robot_class import Robot
 from motor_class import Motor
 import numpy as np
+from imu_class import IMU
 
  
 robot_attached = True
@@ -57,8 +58,10 @@ legs.append(Leg("back right", startup_config.base_width / 2, -startup_config.bas
 legs.append(Leg("back left", -startup_config.base_width / 2, -startup_config.base_height / 2, servos[9], servos[10], servos[11], LED(led_pins[3], robot_attached), robot_attached))
  
 motor = Motor(robot_attached)
+
+imu = IMU(serial_port='/dev/serial0')
  
-robot = Robot(legs, motor, plotting = plotting, robot_attached = robot_attached) # TODO add motor
+robot = Robot(legs, motor, imu, plotting = plotting, robot_attached = robot_attached) # TODO add motor
  
 if plotting: robot.open_plot_window()
  
@@ -74,28 +77,84 @@ time.sleep(0.1)
  
 time.sleep(0.5)
  
-robot.set_legs_stand()
-robot.delay(1)
+#robot.set_legs_stand()
+#robot.delay(1)
+
 #robot.set_legs_home()
 #time.sleep(100)
  
 while (True):
  
     
-    gait_speed = 0.2
-    stride_length = 4
-    robot.initialize_gait_cycle()
-    robot.move_single_gait(gait_speed, stride_length)
-    robot.move_single_gait(gait_speed, stride_length)
-    robot.move_single_gait(gait_speed, stride_length)
-    robot.move_single_gait(gait_speed, stride_length)
+    # gait_speed = 0.2
+    # stride_length = 4
+    # robot.initialize_gait_cycle()
+    # robot.move_single_gait(gait_speed, stride_length)
+    # robot.move_single_gait(gait_speed, stride_length)
+    # robot.move_single_gait(gait_speed, stride_length)
+    # robot.move_single_gait(gait_speed, stride_length)
 
-    robot.move_all_legs(0,0,-1, 0.5)
+    # robot.move_all_legs(0,0,-1, 0.5)
+
+    # break
+    
+    
+    
+    
+    #robot.set_legs_roll()
+
+    start_time = time.time()
+    while (time.time() - start_time < 15):
+        robot.set_roll_angle(0)
+
+    # start_time = time.time()
+    # while (time.time() - start_time < 3):
+    #     angle = (time.time() - start_time) / 3 * 30
+    #     robot.set_roll_angle(angle)
+
+    # start_time = time.time()
+    # while (time.time() - start_time < 6):
+    #     angle = 30 - (time.time() - start_time) / 3 * 30
+    #     robot.set_roll_angle(angle)
+
+    # start_time = time.time()
+    # while (time.time() - start_time < 3):
+    #     angle = -30 + (time.time() - start_time) / 3 * 30
+    #     robot.set_roll_angle(angle)
+
+    #robot.set_legs_stand()
 
     break
-    robot.move_all_legs(0,0,3, 1)
 
-    robot.move_all_legs_forwards(0,-60,-90,2)
+    # start_time = time.time()
+    # while (time.time() - start_time < 3):
+    #     angle = (time.time() - start_time) / 3 * 30
+    #     robot.set_roll_angle(angle)
+
+    # start_time = time.time()
+    # while (time.time() - start_time < 6):
+    #     angle = 30 - (time.time() - start_time) / 3 * 30
+    #     robot.set_roll_angle(angle)
+
+    # start_time = time.time()
+    # while (time.time() - start_time < 3):
+    #     angle = -30 + (time.time() - start_time) / 3 * 30
+    #     robot.set_roll_angle(angle)
+
+    # robot.set_all_legs_seperate_forwards(
+    #     15,-58.04,-10.71, 
+    #     15,-58.04,-10.71, 
+    #     -15,-58.04,-10.71, 
+    #     -15,-58.04,-10.71, 
+    #     0.75)
+
+    # robot.move_all_legs_forwards(0,70,105,1.5)
+
+    # robot.move_all_legs(0,0,-3, 1.5)
+    
+    # break
+
+    #robot.set_angle(0)
 
     # for i in range(25):
     #     robot.set_roll_speed(i)
@@ -133,15 +192,15 @@ while (True):
 
     # robot.delay(1)
 
-    robot.set_roll_speed(0)
+    # robot.set_roll_speed(0)
 
-    robot.move_all_legs_forwards(0,75,90,2)
+    # robot.move_all_legs_forwards(0,75,90,2)
 
-    robot.move_all_legs(0,0,-3, 1)
+    # robot.move_all_legs(0,0,-3, 1)
 
-    # robot.initialize_gait_cycle()
-    # robot.move_single_gait(gait_speed)
+    # # robot.initialize_gait_cycle()
+    # # robot.move_single_gait(gait_speed)
 
-    robot.delay(60)
+    # robot.delay(60)
     break
  

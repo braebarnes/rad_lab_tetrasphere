@@ -1,4 +1,4 @@
-from IMU import IMU  # If class is in imu.py
+from imu_class import IMU  # If class is in imu.py
 import time
 
 def main():
